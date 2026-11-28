@@ -2,22 +2,10 @@ import sys
 from pathlib import Path
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import (
-    QApplication,
-    QCheckBox,
-    QComboBox,
-    QDoubleSpinBox,
-    QFormLayout,
-    QFrame,
-    QGridLayout,
-    QGroupBox,
-    QHBoxLayout,
-    QLabel,
-    QPushButton,
-    QSlider,
-    QVBoxLayout,
-    QWidget,
-)
+from PySide6.QtWidgets import QApplication, QComboBox, QDoubleSpinBox, QFormLayout, QFrame, QGridLayout, QGroupBox, QHBoxLayout, QLabel, QPushButton, QSlider, QVBoxLayout, QWidget
+
+
+TIME_STEP = 0.01
 
 
 class HeatTransfer(QWidget):
@@ -85,9 +73,7 @@ class HeatTransfer(QWidget):
         connection.setSpacing(3)
         connection.setRowMinimumHeight(0, 58)
         connection.setRowMinimumHeight(2, 58)
-        connection.addLayout(
-            conductivity_fields, 0, 0, Qt.AlignmentFlag.AlignBottom
-        )
+        connection.addLayout(conductivity_fields, 0, 0, Qt.AlignmentFlag.AlignBottom)
         connection.addWidget(bridge, 1, 0)
 
         bodies = QHBoxLayout()
@@ -150,9 +136,7 @@ class HeatTransfer(QWidget):
 
         left_panel = QGroupBox("Body 1")
         left_fields = QFormLayout(left_panel)
-        left_fields.setFieldGrowthPolicy(
-            QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow
-        )
+        left_fields.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
         left_fields.addRow("Material", self.left_material)
         left_fields.addRow("Temperature", self.left_temperature)
         left_fields.addRow("Mass", self.left_mass)
@@ -160,9 +144,7 @@ class HeatTransfer(QWidget):
 
         right_panel = QGroupBox("Body 2")
         right_fields = QFormLayout(right_panel)
-        right_fields.setFieldGrowthPolicy(
-            QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow
-        )
+        right_fields.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
         right_fields.addRow("Material", self.right_material)
         right_fields.addRow("Temperature", self.right_temperature)
         right_fields.addRow("Mass", self.right_mass)
@@ -188,32 +170,26 @@ class HeatTransfer(QWidget):
         body_controls.addWidget(right_panel, 1)
 
         self.calculation_mode = QComboBox()
-        self.calculation_mode.addItems([
-            "Analytical (exact)",
-            "Numerical (time steps)",
-            "Compare both",
-        ])
-
-        self.time_step = QDoubleSpinBox()
-        self.time_step.setDecimals(3)
-        self.time_step.setRange(0.001, 60.000)
-        self.time_step.setSingleStep(0.01)
-        self.time_step.setValue(0.100)
-        self.time_step.setSuffix(" s")
+        self.calculation_mode.addItem("Analytical (exact)", "analytical")
+        self.calculation_mode.addItem("Numerical (time steps)", "numerical")
+        self.calculation_mode.addItem("Compare both", "compare")
 
         method_panel = QGroupBox("Calculation")
         method_fields = QFormLayout(method_panel)
-        method_fields.setFieldGrowthPolicy(
-            QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow
-        )
+        method_fields.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
         method_fields.addRow("Method", self.calculation_mode)
-        method_fields.addRow("Time step (Δt)", self.time_step)
+        method_fields.addRow("Time step (Δt)", QLabel(f"{TIME_STEP:g} s"))
 
-        self.heat_loss = QCheckBox("Heat loss")
-        self.heat_loss.setToolTip("Allow heat to leave a body for the surroundings.")
+        self.heat_modes = ("None", "Heat loss", "Heat gain")
+        self.heat_mode_index = 0
 
-        self.heat_gain = QCheckBox("Heat gain")
-        self.heat_gain.setToolTip("Allow heat to enter a body from the surroundings.")
+        self.heat_mode_button = QPushButton(self.heat_modes[self.heat_mode_index])
+        self.heat_mode_button.setObjectName("heatModeButton")
+        self.heat_mode_button.setMinimumWidth(110)
+        self.heat_mode_button.setToolTip("Click to change the heat exchange mode")
+
+        heat_mode_label = QLabel("Heat exchange")
+        heat_mode_label.setBuddy(self.heat_mode_button)
 
         self.ambient_temperature = QDoubleSpinBox()
         self.ambient_temperature.setDecimals(2)
@@ -235,14 +211,14 @@ class HeatTransfer(QWidget):
         conductance_label = QLabel("Thermal conductance")
         conductance_label.setBuddy(self.ambient_conductance)
 
-        surroundings_panel = QGroupBox("Surroundings")
-        surroundings_panel.setObjectName("surroundingsPanel")
+        self.surroundings_panel = QGroupBox("Surroundings")
+        self.surroundings_panel.setObjectName("surroundingsPanel")
 
-        surroundings_layout = QGridLayout(surroundings_panel)
+        surroundings_layout = QGridLayout(self.surroundings_panel)
         surroundings_layout.setHorizontalSpacing(12)
         surroundings_layout.setVerticalSpacing(8)
-        surroundings_layout.addWidget(self.heat_loss, 0, 0)
-        surroundings_layout.addWidget(self.heat_gain, 1, 0)
+        surroundings_layout.addWidget(heat_mode_label, 0, 0)
+        surroundings_layout.addWidget(self.heat_mode_button, 1, 0)
         surroundings_layout.setColumnMinimumWidth(1, 6)
         surroundings_layout.addWidget(ambient_label, 0, 2)
         surroundings_layout.addWidget(self.ambient_temperature, 0, 3)
@@ -253,7 +229,7 @@ class HeatTransfer(QWidget):
         settings = QHBoxLayout()
         settings.setSpacing(14)
         settings.addWidget(method_panel, 2)
-        settings.addWidget(surroundings_panel, 3)
+        settings.addWidget(self.surroundings_panel, 3)
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(22, 16, 22, 20)
@@ -262,6 +238,35 @@ class HeatTransfer(QWidget):
         layout.addWidget(diagram)
         layout.addLayout(body_controls)
         layout.addLayout(settings)
+
+        self.about_button.clicked.connect(self.open_about)
+        self.start_button.toggled.connect(self.start_stop)
+        self.graphs_button.clicked.connect(self.open_graphs)
+        self.heat_mode_button.clicked.connect(self.cycle_heat_mode)
+        self.calculation_mode.currentIndexChanged.connect(self.update_calculation_mode)
+
+        self.update_calculation_mode()
+
+    def open_about(self):
+        pass
+
+    def start_stop(self, checked):
+        pass
+
+    def open_graphs(self):
+        pass
+
+    def cycle_heat_mode(self):
+        self.heat_mode_index = (self.heat_mode_index + 1) % len(self.heat_modes)
+        self.heat_mode_button.setText(self.heat_modes[self.heat_mode_index])
+
+    def update_calculation_mode(self):
+        numerical = self.calculation_mode.currentData() == "numerical"
+        self.surroundings_panel.setEnabled(numerical)
+
+        if not numerical:
+            self.heat_mode_index = 0
+            self.heat_mode_button.setText(self.heat_modes[self.heat_mode_index])
 
 
 if __name__ == "__main__":
