@@ -1,0 +1,9 @@
+name,mass_kg,specific_heat_J_kgK
+Aluminum,1.0,903
+Copper,1.0,385
+Gold,1.0,129
+Iron,1.0,447
+Nickel,1.0,444
+Silver,1.0,235
+Stainless steel AISI 304,1.0,477
+Stainless steel AISI 316,1.0,468

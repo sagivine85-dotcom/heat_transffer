@@ -3,7 +3,7 @@ from pathlib import Path
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication, QComboBox, QDoubleSpinBox, QFormLayout, QFrame, QGridLayout, QGroupBox, QHBoxLayout, QLabel, QPushButton, QSlider, QVBoxLayout, QWidget
-
+from Body import Body
 
 TIME_STEP = 0.01
 
@@ -246,6 +246,9 @@ class HeatTransfer(QWidget):
         self.calculation_mode.currentIndexChanged.connect(self.update_calculation_mode)
 
         self.update_calculation_mode()
+
+        with open(materials.csv, "r") as file:
+                 
 
     def open_about(self):
         pass
