@@ -1,0 +1,223 @@
+QWidget {
+    color: #392B33;
+    font-family: "DejaVu Sans";
+    font-size: 14px;
+}
+
+QWidget#mainWindow {
+    background-color: #382833;
+}
+
+QLabel {
+    background: transparent;
+}
+
+QLabel#title {
+    color: #FFF4E6;
+    font-size: 26px;
+    font-weight: bold;
+}
+
+QFrame#diagram {
+    background-color: #F4EBDD;
+    border: 1px solid #D2BDAA;
+    border-radius: 14px;
+}
+
+QFrame#leftBody {
+    background-color: #548AFF;
+    border: 1px solid #344F8C;
+    border-radius: 7px;
+}
+
+QFrame#rightBody {
+    background-color: #101015;
+    border: 1px solid #312E37;
+    border-radius: 7px;
+}
+
+QFrame#bridge {
+    background-color: #AC9693;
+    border-top: 1px solid #8D7777;
+    border-bottom: 1px solid #8D7777;
+}
+
+QFrame#temperatureScale {
+    border-radius: 4px;
+    border: 1px solid #AE9C98;
+    background: qlineargradient(
+        x1: 0, y1: 0, x2: 1, y2: 0,
+        stop: 0.00 #101015,
+        stop: 0.18 #761D27,
+        stop: 0.36 #D64825,
+        stop: 0.52 #FF9F43,
+        stop: 0.66 #FFE4A5,
+        stop: 0.77 #FFF8EF,
+        stop: 0.88 #BCD9FF,
+        stop: 1.00 #548AFF
+    );
+}
+
+QGroupBox {
+    background-color: #FDF7EF;
+    border: 1px solid #D2BDAA;
+    border-radius: 12px;
+    padding: 34px 14px 12px 14px;
+}
+
+QGroupBox::title {
+    subcontrol-origin: border;
+    subcontrol-position: top left;
+    left: 15px;
+    top: 10px;
+    color: #713D50;
+    font-weight: bold;
+}
+
+QGroupBox#surroundingsPanel {
+    background-color: #E8D6D9;
+    border: 1px solid #C9ACB5;
+}
+
+QDoubleSpinBox, QComboBox, QLabel#temperatureReading {
+    background-color: #FFFBF6;
+    border: 1px solid #BDA7A4;
+    border-radius: 6px;
+    padding: 4px 7px;
+    min-height: 20px;
+    selection-background-color: #82475D;
+    selection-color: #FFFFFF;
+}
+
+QLabel#temperatureReading {
+    background-color: #EEE2DA;
+}
+
+QDoubleSpinBox {
+    padding-right: 22px;
+}
+
+QDoubleSpinBox::up-button, QDoubleSpinBox::down-button {
+    subcontrol-origin: border;
+    width: 19px;
+    background-color: #E6D6D0;
+    border: 1px solid #BDA7A4;
+}
+
+QDoubleSpinBox::up-button {
+    subcontrol-position: top right;
+    border-top-right-radius: 6px;
+    border-bottom: none;
+}
+
+QDoubleSpinBox::down-button {
+    subcontrol-position: bottom right;
+    border-bottom-right-radius: 6px;
+}
+
+QDoubleSpinBox::up-button:hover, QDoubleSpinBox::down-button:hover {
+    background-color: #D8BDC3;
+}
+
+QDoubleSpinBox::up-button:pressed, QDoubleSpinBox::down-button:pressed {
+    background-color: #C8A3AF;
+}
+
+QComboBox QAbstractItemView {
+    background-color: #FFFBF6;
+    color: #392B33;
+    selection-background-color: #82475D;
+    selection-color: #FFFFFF;
+}
+
+QPushButton {
+    background-color: #E7D6CD;
+    color: #412F38;
+    border: 1px solid #BFA6A7;
+    border-radius: 7px;
+    padding: 7px 17px;
+}
+
+QPushButton:hover {
+    background-color: #DCC3C4;
+}
+
+QPushButton:pressed {
+    background-color: #CCADB2;
+}
+
+QPushButton#startButton {
+    background-color: #864354;
+    color: #FFF8F3;
+    border: 1px solid #A86B7C;
+    font-weight: bold;
+}
+
+QPushButton#startButton:hover {
+    background-color: #984F64;
+}
+
+QPushButton#startButton:checked {
+    background-color: #652F42;
+}
+
+QPushButton#aboutButton {
+    background-color: #513C4A;
+    color: #FFF4E6;
+    border: 1px solid #886C7D;
+}
+
+QPushButton#aboutButton:hover {
+    background-color: #654B5B;
+}
+
+QSlider {
+    background: transparent;
+}
+
+QSlider::groove:vertical {
+    width: 6px;
+    background-color: #D1BCB5;
+    border-radius: 3px;
+}
+
+QSlider::handle:vertical {
+    height: 16px;
+    margin: 0 -5px;
+    background-color: #864354;
+    border: 1px solid #6D3446;
+    border-radius: 7px;
+}
+
+QGroupBox#surroundingsPanel QCheckBox {
+    background-color: #FFF8F3;
+    color: #603448;
+    border: 2px solid #AF8591;
+    border-radius: 7px;
+    padding: 5px 10px;
+    spacing: 9px;
+    font-weight: bold;
+}
+
+QGroupBox#surroundingsPanel QCheckBox::indicator {
+    width: 18px;
+    height: 18px;
+}
+
+QGroupBox#surroundingsPanel QCheckBox:hover {
+    border-color: #864354;
+}
+
+QGroupBox#surroundingsPanel QCheckBox:checked {
+    background-color: #793D52;
+    color: #FFFFFF;
+    border-color: #623045;
+}
+
+QGroupBox#surroundingsPanel QCheckBox:focus {
+    border: 2px dashed #513344;
+}
+
+QGroupBox#surroundingsPanel QCheckBox:checked:focus {
+    border: 2px dashed #FFEBCE;
+}
