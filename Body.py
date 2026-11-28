@@ -98,7 +98,7 @@ if __name__ == "__main__":
 
     print("\nTime (s) | Hot (num) | Hot (exact) | Cold (num) | Cold (exact)")
 
-    for step in range(100):
+    for step in range(99):
         print(
             f"{step * dt:8.2f} | "
             f"{hot.temperature:9.6f} | {exact_hot.temperature_change[step]:11.6f} | "
@@ -107,6 +107,6 @@ if __name__ == "__main__":
         hot.temperature_step(dt, conductivity=1, other_Body=cold)
     print(
             f"{step * dt:8.2f} | "
-            f"{hot.temperature:9.6f} | {exact_hot.temperature_change[step]:11.6f} | "
-            f"{cold.temperature:10.6f} | {exact_cold.temperature_change[step]:12.6f}"
+            f"{hot.temperature:9.6f} | {exact_hot.temperature_change[step+1]:11.6f} | "
+            f"{cold.temperature:10.6f} | {exact_cold.temperature_change[step+1]:12.6f}"
             )
