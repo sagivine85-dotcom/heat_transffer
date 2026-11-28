@@ -15,7 +15,18 @@ class HeatTransfer(QWidget):
         self.setWindowTitle("Heat Transfer")
         self.resize(920, 680)
 
-        self.materials = []
+        with open("materials.csv", "r") as file:
+            text = file.read()
+
+        lines = text.strip().splitlines()
+        lines.pop(0)
+
+        self.materials = {}
+
+        for line in lines:
+            if line.strip():
+                name, mass, specific_heat = line.split(",")
+                self.materials[name.strip()] = [float(mass), float(specific_heat)]
 
         title = QLabel("Heat Transfer")
         title.setObjectName("title")
@@ -108,6 +119,10 @@ class HeatTransfer(QWidget):
 
         self.left_material = QComboBox()
         self.right_material = QComboBox()
+
+        for menu in (self.left_material, self.right_material):
+            menu.addItem("Custom")
+            menu.addItems(list(self.materials))
 
         self.left_temperature = QLabel("200.0 °C")
         self.right_temperature = QLabel("0.0 °C")
@@ -239,6 +254,13 @@ class HeatTransfer(QWidget):
         layout.addLayout(body_controls)
         layout.addLayout(settings)
 
+        self.left_material.currentTextChanged.connect(
+            lambda name: self.select_material(name, self.left_mass, self.left_specific_heat)
+        )
+        self.right_material.currentTextChanged.connect(
+            lambda name: self.select_material(name, self.right_mass, self.right_specific_heat)
+        )
+
         self.about_button.clicked.connect(self.open_about)
         self.start_button.toggled.connect(self.start_stop)
         self.graphs_button.clicked.connect(self.open_graphs)
@@ -247,8 +269,15 @@ class HeatTransfer(QWidget):
 
         self.update_calculation_mode()
 
-        with open(materials.csv, "r") as file:
-                 
+    def select_material(self, name, mass_field, specific_heat_field):
+        if name == "Custom":
+            specific_heat_field.setEnabled(True)
+            return
+
+        mass, specific_heat = self.materials[name]
+        mass_field.setValue(mass)
+        specific_heat_field.setValue(specific_heat)
+        specific_heat_field.setEnabled(False)
 
     def open_about(self):
         pass
