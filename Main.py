@@ -5,7 +5,23 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication, QComboBox, QDoubleSpinBox, QFormLayout, QFrame, QGridLayout, QGroupBox, QHBoxLayout, QLabel, QPushButton, QSlider, QVBoxLayout, QWidget
 from Body import Body
 
+
 TIME_STEP = 0.01
+
+
+TEMPERATURE_COLORS = [
+    "#101015", "#1E1218", "#2C141A", "#3A151D",  # 0, 5, 10, 15
+    "#49171F", "#571922", "#651B24", "#731D27",  # 20, 25, 30, 35
+    "#812227", "#8E2826", "#9B2E26", "#A83426",  # 40, 45, 50, 55
+    "#B63A26", "#C34025", "#D14625", "#DA5028",  # 60, 65, 70, 75
+    "#E05E2D", "#E76B31", "#ED7936", "#F3873B",  # 80, 85, 90, 95
+    "#FA943F", "#FFA147", "#FFAE58", "#FFBA6A",  # 100, 105, 110, 115
+    "#FFC67B", "#FFD38C", "#FFDF9E", "#FFE7AF",  # 120, 125, 130, 135
+    "#FFEBC0", "#FFF0D1", "#FFF4E2", "#FCF7F0",  # 140, 145, 150, 155
+    "#EDF0F3", "#DEE8F7", "#CEE1FB", "#BFDAFE",  # 160, 165, 170, 175
+    "#ABCCFF", "#95BBFF", "#7FAAFF", "#6A9AFF",  # 180, 185, 190, 195
+    "#548AFF",                                   # 200
+]
 
 
 class HeatTransfer(QWidget):
@@ -77,7 +93,7 @@ class HeatTransfer(QWidget):
 
         bridge = QFrame()
         bridge.setObjectName("bridge")
-        bridge.setFixedSize(190, 14)
+        bridge.setFixedSize(220, 14)
 
         connection = QGridLayout()
         connection.setContentsMargins(0, 0, 0, 0)
@@ -124,8 +140,8 @@ class HeatTransfer(QWidget):
             menu.addItem("Custom")
             menu.addItems(list(self.materials))
 
-        self.left_temperature = QLabel("200.0 °C")
-        self.right_temperature = QLabel("0.0 °C")
+        self.left_temperature = QLabel()
+        self.right_temperature = QLabel()
 
         for label in (self.left_temperature, self.right_temperature):
             label.setObjectName("temperatureReading")
@@ -208,7 +224,7 @@ class HeatTransfer(QWidget):
 
         self.ambient_temperature = QDoubleSpinBox()
         self.ambient_temperature.setDecimals(2)
-        self.ambient_temperature.setRange(-273.15, 10000)
+        self.ambient_temperature.setRange(0, 200)
         self.ambient_temperature.setSingleStep(1.0)
         self.ambient_temperature.setValue(25.00)
         self.ambient_temperature.setSuffix(" °C")
@@ -254,12 +270,11 @@ class HeatTransfer(QWidget):
         layout.addLayout(body_controls)
         layout.addLayout(settings)
 
-        self.left_material.currentTextChanged.connect(
-            lambda name: self.select_material(name, self.left_mass, self.left_specific_heat)
-        )
-        self.right_material.currentTextChanged.connect(
-            lambda name: self.select_material(name, self.right_mass, self.right_specific_heat)
-        )
+        self.left_slider.valueChanged.connect(self.left_temperature_changed)
+        self.right_slider.valueChanged.connect(self.right_temperature_changed)
+
+        self.left_material.currentTextChanged.connect(self.left_material_changed)
+        self.right_material.currentTextChanged.connect(self.right_material_changed)
 
         self.about_button.clicked.connect(self.open_about)
         self.start_button.toggled.connect(self.start_stop)
@@ -267,7 +282,30 @@ class HeatTransfer(QWidget):
         self.heat_mode_button.clicked.connect(self.cycle_heat_mode)
         self.calculation_mode.currentIndexChanged.connect(self.update_calculation_mode)
 
+        self.left_temperature_changed(self.left_slider.value())
+        self.right_temperature_changed(self.right_slider.value())
         self.update_calculation_mode()
+
+    def left_temperature_changed(self, value):
+        self.update_temperature(value, self.left_temperature, self.left_body)
+
+    def right_temperature_changed(self, value):
+        self.update_temperature(value, self.right_temperature, self.right_body)
+
+    def update_temperature(self, value, label, body):
+        label.setText(f"{value:.1f} °C")
+
+        color_index = int(value // 5)
+        color_index = max(0, min(color_index, len(TEMPERATURE_COLORS) - 1))
+        color = TEMPERATURE_COLORS[color_index]
+
+        body.setStyleSheet(f"background-color: {color};")
+
+    def left_material_changed(self, name):
+        self.select_material(name, self.left_mass, self.left_specific_heat)
+
+    def right_material_changed(self, name):
+        self.select_material(name, self.right_mass, self.right_specific_heat)
 
     def select_material(self, name, mass_field, specific_heat_field):
         if name == "Custom":
