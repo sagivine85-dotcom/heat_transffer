@@ -156,6 +156,9 @@ class Graph(QWidget):
         self.body2_line.set_data(times, self.body2[:end])
         self.body2_true_line.set_data(times, self.body2_true[:end])
 
+        self.axes.relim(visible_only=True)
+        self.axes.margins(x=0.02, y=0.05)
+        self.axes.autoscale()
         self.canvas.draw_idle()
 
         if end >= len(self.times):
