@@ -93,7 +93,8 @@ class HeatTransfer(QWidget):
 
         bridge = QFrame()
         bridge.setObjectName("bridge")
-        bridge.setFixedSize(190, 14)
+        bridge.setMinimumWidth(210)
+        bridge.setFixedHeight(14)
 
         connection = QGridLayout()
         connection.setContentsMargins(0, 0, 0, 0)
@@ -222,6 +223,11 @@ class HeatTransfer(QWidget):
         method_fields.addRow("Method", self.calculation_mode)
         method_fields.addRow("Time step (Δt)", QLabel(f"{TIME_STEP:g} s"))
 
+        calculation_note = QLabel("Choose Numerical to enable the surroundings.")
+        calculation_note.setObjectName("settingsNote")
+        calculation_note.setWordWrap(True)
+        method_fields.addRow(calculation_note)
+
         self.heat_modes = ("None", "Heat loss", "Heat gain")
         self.heat_mode_index = 0
 
@@ -256,6 +262,10 @@ class HeatTransfer(QWidget):
         self.surroundings_panel = QGroupBox("Surroundings")
         self.surroundings_panel.setObjectName("surroundingsPanel")
 
+        surroundings_note = QLabel("(You can change these settings during the simulation.)")
+        surroundings_note.setObjectName("settingsNote")
+        surroundings_note.setWordWrap(True)
+
         surroundings_layout = QGridLayout(self.surroundings_panel)
         surroundings_layout.setHorizontalSpacing(12)
         surroundings_layout.setVerticalSpacing(8)
@@ -266,6 +276,7 @@ class HeatTransfer(QWidget):
         surroundings_layout.addWidget(self.ambient_temperature, 0, 3)
         surroundings_layout.addWidget(conductance_label, 1, 2)
         surroundings_layout.addWidget(self.ambient_conductance, 1, 3)
+        surroundings_layout.addWidget(surroundings_note, 2, 0, 1, 4)
         surroundings_layout.setColumnStretch(3, 1)
 
         settings = QHBoxLayout()
@@ -283,7 +294,6 @@ class HeatTransfer(QWidget):
 
         self.left_slider.valueChanged.connect(self.left_temperature_changed)
         self.right_slider.valueChanged.connect(self.right_temperature_changed)
-
         self.left_material.currentTextChanged.connect(self.left_material_changed)
         self.right_material.currentTextChanged.connect(self.right_material_changed)
 
@@ -305,11 +315,9 @@ class HeatTransfer(QWidget):
 
     def update_temperature(self, value, label, body):
         label.setText(f"{value:.1f} °C")
-
         color_index = int(value // COLOR_STEP)
         color_index = max(0, min(color_index, len(TEMPERATURE_COLORS) - 1))
         color = TEMPERATURE_COLORS[color_index]
-
         body.setStyleSheet(f"background-color: {color};")
 
     def left_material_changed(self, name):
@@ -336,17 +344,11 @@ class HeatTransfer(QWidget):
 
     def start_stop_button_method(self, checked):
         if checked:
-            self.body1 = Body(
-                mass=self.left_mass.value(),
-                temperature=self.left_slider.value(),
-                specific_heat=self.left_specific_heat.value()
-            )
+            self.body1 = Body(mass=self.left_mass.value(), temperature=self.left_slider.value(), specific_heat=self.left_specific_heat.value())
+            self.body2 = Body(mass=self.right_mass.value(), temperature=self.right_slider.value(), specific_heat=self.right_specific_heat.value())
 
-            self.body2 = Body(
-                mass=self.right_mass.value(),
-                temperature=self.right_slider.value(),
-                specific_heat=self.right_specific_heat.value()
-            )
+            for field in (self.left_material, self.right_material, self.left_mass, self.right_mass, self.left_specific_heat, self.right_specific_heat):
+                self.set_inactive(field)
 
             self.elapsed_time = 0.0
             self.time_label.setText("0.00 s")
@@ -355,6 +357,16 @@ class HeatTransfer(QWidget):
         else:
             self.timer.stop()
             self.start_button.setText("Start")
+
+            for field in (self.left_material, self.right_material, self.left_mass, self.right_mass):
+                self.set_active(field)
+
+            if self.left_material.currentText() == "Custom":
+                self.set_active(self.left_specific_heat)
+
+            if self.right_material.currentText() == "Custom":
+                self.set_active(self.right_specific_heat)
+
     def timer_method(self):
         mode = self.calculation_mode.currentData()
         conductivity = self.conductivity.value()
@@ -363,17 +375,18 @@ class HeatTransfer(QWidget):
             self.body1.true_temperature_step(TIME_STEP, conductivity, self.body2)
             left_temperature = self.body1.temperature_true
             right_temperature = self.body2.temperature_true
-        elif mode == "numerical" and self.heat_modes[self.heat_mode_index] == "None":
-                    self.body1.temperature_step(TIME_STEP, conductivity, self.body2)
-                    left_temperature = self.body1.temperature
-                    right_temperature = self.body2.temperature
 
-        elif mode == "numerical"and self.heat_modes[self.heat_mode_index] == "Heat loss":
-            self.body1.temperature_step(TIME_STEP, conductivity, self.body2, environment_temperature=-1*self.ambient_temperature.value(), environment_conductivity=self.ambient_conductance.value())
+        elif mode == "numerical" and self.heat_modes[self.heat_mode_index] == "None":
+            self.body1.temperature_step(TIME_STEP, conductivity, self.body2)
             left_temperature = self.body1.temperature
             right_temperature = self.body2.temperature
 
-        elif mode == "numerical"and self.heat_modes[self.heat_mode_index] == "Heat gain":
+        elif mode == "numerical" and self.heat_modes[self.heat_mode_index] == "Heat loss":
+            self.body1.temperature_step(TIME_STEP, conductivity, self.body2, environment_temperature=-1 * self.ambient_temperature.value(), environment_conductivity=self.ambient_conductance.value())
+            left_temperature = self.body1.temperature
+            right_temperature = self.body2.temperature
+
+        elif mode == "numerical" and self.heat_modes[self.heat_mode_index] == "Heat gain":
             self.body1.temperature_step(TIME_STEP, conductivity, self.body2, environment_temperature=self.ambient_temperature.value(), environment_conductivity=self.ambient_conductance.value())
             left_temperature = self.body1.temperature
             right_temperature = self.body2.temperature
@@ -391,7 +404,7 @@ class HeatTransfer(QWidget):
         self.right_slider.setValue(round(right_temperature))
         self.left_temperature.setText(f"{left_temperature:.2f} °C")
         self.right_temperature.setText(f"{right_temperature:.2f} °C")
-       
+
     def cycle_heat_mode(self):
         self.heat_mode_index = (self.heat_mode_index + 1) % len(self.heat_modes)
         self.heat_mode_button.setText(self.heat_modes[self.heat_mode_index])
