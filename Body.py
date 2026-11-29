@@ -19,25 +19,20 @@ class Body:
         self.temperature += heat / self.heatcapacity
         return self.temperature
 
-    def true_temperature_change(self, t, conductivity, other_Body):
-        i = 0
-        self.temperature = self.T0
-        other_Body.temperature = other_Body.T0
-        self.temperature_change.clear()
-        other_Body.temperature_change.clear()
+    def true_temperature_step(self, dt, conductivity, other_Body):
+        t = (len(self.temperature_change) + 1) * dt
 
         dT0 = self.T0 - other_Body.T0
         alfa = 1 / self.heatcapacity + 1 / other_Body.heatcapacity
 
-        while i < t:
-            dQ = (dT0 / alfa) * (1 - math.exp(-alfa * i * conductivity))
+        dQ = (dT0 / alfa) * (1 - math.exp(-alfa * t * conductivity))
 
-            self.temperature = self.T0 - dQ / self.heatcapacity
-            other_Body.temperature = other_Body.T0 + dQ / other_Body.heatcapacity
+        self.temperature = self.T0 - dQ / self.heatcapacity
+        other_Body.temperature = other_Body.T0 + dQ / other_Body.heatcapacity
 
-            self.temperature_change.append(self.temperature)
-            other_Body.temperature_change.append(other_Body.temperature)
-            i += 0.01
+        self.temperature_change.append(self.temperature)
+        other_Body.temperature_change.append(other_Body.temperature)
+        
 
     def temperature_step(
         self, dt, conductivity, other_Body,
@@ -66,11 +61,13 @@ if __name__ == "__main__":
 
     hot = Body(mass=2, temperature=80, specific_heat=5)
     cold = Body(mass=2, temperature=20, specific_heat=5)
+
     hot.temperature_step(dt, conductivity=1, other_Body=cold)
-    print(f"bodies: {hot.temperature:.6f}, {cold.temperature:.6f} °C")
+    print(f"Bodies: {hot.temperature:.6f}, {cold.temperature:.6f} °C")
 
     hot = Body(mass=2, temperature=80, specific_heat=5)
     cold = Body(mass=2, temperature=20, specific_heat=5)
+
     hot.temperature_step(
         dt, conductivity=0, other_Body=cold,
         environment_temperature=50, environment_conductivity=1
@@ -79,14 +76,12 @@ if __name__ == "__main__":
 
     hot = Body(mass=2, temperature=80, specific_heat=5)
     cold = Body(mass=2, temperature=20, specific_heat=5)
+
     hot.temperature_step(
         dt, conductivity=1, other_Body=cold,
         environment_temperature=50, environment_conductivity=1
     )
     print(f"Bodies and environment: {hot.temperature:.6f}, {cold.temperature:.6f} °C")
-
-    hot.true_temperature_change(t=2 * dt, conductivity=1, other_Body=cold)
-    print(f"Analytical at 0.01 s: {hot.temperature:.6f}, {cold.temperature:.6f} °C")
 
     hot = Body(mass=2, temperature=80, specific_heat=5)
     cold = Body(mass=2, temperature=20, specific_heat=5)
@@ -94,19 +89,19 @@ if __name__ == "__main__":
     exact_hot = Body(mass=2, temperature=80, specific_heat=5)
     exact_cold = Body(mass=2, temperature=20, specific_heat=5)
 
-    exact_hot.true_temperature_change(t=1, conductivity=1, other_Body=exact_cold)
-
     print("\nTime (s) | Hot (num) | Hot (exact) | Cold (num) | Cold (exact)")
+    print(
+        f"{0.0:8.2f} | "
+        f"{hot.temperature:9.6f} | {exact_hot.temperature:11.6f} | "
+        f"{cold.temperature:10.6f} | {exact_cold.temperature:12.6f}"
+    )
 
-    for step in range(99):
+    for step in range(1, 101):
+        hot.temperature_step(dt, conductivity=1, other_Body=cold)
+        exact_hot.true_temperature_step(dt, conductivity=1, other_Body=exact_cold)
+
         print(
             f"{step * dt:8.2f} | "
-            f"{hot.temperature:9.6f} | {exact_hot.temperature_change[step]:11.6f} | "
-            f"{cold.temperature:10.6f} | {exact_cold.temperature_change[step]:12.6f}"
+            f"{hot.temperature:9.6f} | {exact_hot.temperature:11.6f} | "
+            f"{cold.temperature:10.6f} | {exact_cold.temperature:12.6f}"
         )
-        hot.temperature_step(dt, conductivity=1, other_Body=cold)
-    print(
-            f"{step * dt:8.2f} | "
-            f"{hot.temperature:9.6f} | {exact_hot.temperature_change[step+1]:11.6f} | "
-            f"{cold.temperature:10.6f} | {exact_cold.temperature_change[step+1]:12.6f}"
-            )
