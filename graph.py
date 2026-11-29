@@ -5,20 +5,22 @@ from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import QApplication, QComboBox, QFrame, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
 from matplotlib.figure import Figure
+import os
+import subprocess
 
 
 class Graph(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent, Qt.WindowType.Window)
         with open("run.csv", "r") as file:
-            text = file.read()
+            self.run_text = file.read()
 
         self.times = []
         self.body1 = []
         self.body2 = []
         self.body1_true = []
         self.body2_true = []
-        lines = text.strip().splitlines()
+        lines = self.run_text.strip().splitlines()
 
         self.animation_timer = QTimer(self)
         self.animation_timer.timeout.connect(self.animation_step)
@@ -76,7 +78,6 @@ class Graph(QWidget):
         self.animate_button.setObjectName("graphAnimateButton")
         self.animate_button.setCheckable(True)
 
-        self.clear_button = QPushButton("Clear")
         self.export_button = QPushButton("Export to CSV")
 
         controls_panel = QFrame()
@@ -91,7 +92,6 @@ class Graph(QWidget):
         controls.addWidget(self.draw_button)
         controls.addWidget(self.animate_button)
         controls.addStretch()
-        controls.addWidget(self.clear_button)
         controls.addWidget(self.export_button)
 
         layout = QHBoxLayout(self)
@@ -101,7 +101,6 @@ class Graph(QWidget):
         layout.addWidget(controls_panel)
 
         self.draw_button.clicked.connect(self.draw_graph)
-        self.clear_button.clicked.connect(self.clear_graph)
         self.export_button.clicked.connect(self.export_csv)
 
     def draw_graph(self):
@@ -164,12 +163,23 @@ class Graph(QWidget):
         if end >= len(self.times):
             self.animation_timer.stop()
 
-    def clear_graph(self):
-        pass
-
     def export_csv(self):
-        pass
+        number = 1
+        filename = f"export_{number}.csv"
 
+        while Path(filename).exists():
+            number += 1
+            filename = f"export_{number}.csv"
+
+        with open(filename, "w", encoding="utf-8") as file:
+            file.write(self.run_text)
+
+        if sys.platform == "win32":
+            os.startfile(filename)
+        elif sys.platform == "darwin":
+            subprocess.Popen(["open", filename])
+        else:
+            subprocess.Popen(["xdg-open", filename])
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
