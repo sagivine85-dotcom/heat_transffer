@@ -102,10 +102,24 @@ class Graph(QWidget):
         self.clear_button.clicked.connect(self.clear_graph)
         self.export_button.clicked.connect(self.export_csv)
 
-
     def draw_graph(self):
+        self.body1_line.set_data(self.times, self.body1)
+        self.body2_line.set_data(self.times, self.body2)
+        self.body1_true_line.set_data(self.times, self.body1_true)
+        self.body2_true_line.set_data(self.times, self.body2_true)
+
+        selected = self.body_choice.currentText()
+        show_body1 = selected in ("All bodies", "Body 1")
+        show_body2 = selected in ("All bodies", "Body 2")
+        
+        self.body1_line.set_visible(show_body1)
+        self.body1_true_line.set_visible(show_body1)
+        self.body2_line.set_visible(show_body2)
+        self.body2_true_line.set_visible(show_body2)
         
 
+        self.canvas.draw_idle()
+    
     def animate_graph(self, checked):
         pass
 
