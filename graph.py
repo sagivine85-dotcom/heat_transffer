@@ -10,6 +10,24 @@ from matplotlib.figure import Figure
 class Graph(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent, Qt.WindowType.Window)
+        with open("run.csv", "r") as file:
+            text = file.read()
+
+        self.run = []
+        lines = text.strip().splitlines()
+
+        for line in lines[1:]:
+            if line.strip():
+                row = []
+
+                for value in line.split(","):
+                    if value.strip() == "":
+                        row.append(None)
+                    else:
+                        row.append(float(value))
+                self.run.append(row)
+
+        
         self.setWindowTitle("Graph")
         self.resize(800, 460)
 
@@ -73,6 +91,7 @@ class Graph(QWidget):
         self.animate_button.toggled.connect(self.animate_graph)
         self.clear_button.clicked.connect(self.clear_graph)
         self.export_button.clicked.connect(self.export_csv)
+
 
     def draw_graph(self):
         pass
