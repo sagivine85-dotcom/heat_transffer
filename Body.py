@@ -10,6 +10,7 @@ class Body:
 
         self.mass = mass
         self.temperature = temperature
+        self.temperature_true = temperature
         self.specific_heat = specific_heat
         self.heatcapacity = mass * specific_heat
         self.T0 = temperature
@@ -28,11 +29,11 @@ class Body:
 
         dQ = (dT0 / alfa) * (1 - math.exp(-alfa * t * conductivity))
 
-        self.temperature = self.T0 - dQ / self.heatcapacity
-        other_Body.temperature = other_Body.T0 + dQ / other_Body.heatcapacity
+        self.temperature_true = self.T0 - dQ / self.heatcapacity
+        other_Body.temperature_true = other_Body.T0 + dQ / other_Body.heatcapacity
 
-        self.temperature_change_true.append(self.temperature)
-        other_Body.temperature_change_true.append(other_Body.temperature)
+        self.temperature_change_true.append(self.temperature_true)
+        other_Body.temperature_change_true.append(other_Body.temperature_true)
         
 
     def temperature_step(
@@ -84,15 +85,15 @@ if __name__ == "__main__":
     )
     print(f"Bodies and environment: {hot.temperature:.6f}, {cold.temperature:.6f} °C")
 
-    hot = Body(mass=2, temperature=80, specific_heat=5)
+    hot = Body(mass=20, temperature=80, specific_heat=5)
     cold = Body(mass=4, temperature=20, specific_heat=5)
-    steps = 100
+    steps = 600
 
     for step in range(steps):
-        hot.temperature_step(dt, conductivity=1, other_Body=cold)
+        hot.temperature_step(dt, conductivity=10, other_Body=cold)
 
     for step in range(steps):
-        hot.true_temperature_step(dt, conductivity=1, other_Body=cold)
+        hot.true_temperature_step(dt, conductivity=10, other_Body=cold)
 
     print("\nTime (s) | Hot (num) | Hot (exact) | Cold (num) | Cold (exact)")
     print(
