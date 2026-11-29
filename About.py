@@ -141,6 +141,11 @@ class AboutWindow(QWidget):
         self.close_button = QPushButton("Close")
         self.close_button.clicked.connect(self.close)
         layout.addWidget(self.close_button)
+        
+        github_label = QLabel('<a href="https://github.com/sagivine85-dotcom/heat_transffer" style="color: #ef8894;">Heat Transfer on GitHub</a>')
+        github_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        github_label.setOpenExternalLinks(True)
+        card_layout.addWidget(github_label)
 
 
 if __name__ == "__main__":
