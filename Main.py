@@ -433,8 +433,15 @@ class HeatTransfer(QWidget):
         self.about_window.show()
 
     def open_graphs(self):
+        if not Path("run.csv").exists():
+            self.graphs_button.setStyleSheet("background-color: #A83242; color: white;")
+            QTimer.singleShot(1000,self.reset_graphs_button_style)
+            return
+         
         self.graph_window = Graph(self)
         self.graph_window.show()
+    def reset_graphs_button_style(self):
+        self.graphs_button.setStyleSheet("")
 
 
 if __name__ == "__main__":
