@@ -228,16 +228,14 @@ class HeatTransfer(QWidget):
         calculation_note.setWordWrap(True)
         method_fields.addRow(calculation_note)
 
-        self.heat_modes = ("None", "Heat loss", "Heat gain")
-        self.heat_mode_index = 0
+        self.environment_button = QPushButton("off")
+        self.environment_button.setObjectName("heatModeButton")
+        self.environment_button.setCheckable(True)
+        self.environment_button.setMinimumWidth(110)
+        self.environment_button.setToolTip("Turn heat exchange with the surroundings on or off.")
 
-        self.heat_mode_button = QPushButton(self.heat_modes[self.heat_mode_index])
-        self.heat_mode_button.setObjectName("heatModeButton")
-        self.heat_mode_button.setMinimumWidth(110)
-        self.heat_mode_button.setToolTip("Click to change the heat exchange mode")
-
-        heat_mode_label = QLabel("Heat exchange")
-        heat_mode_label.setBuddy(self.heat_mode_button)
+        environment_label = QLabel("Heat exchange")
+        environment_label.setBuddy(self.environment_button)
 
         self.ambient_temperature = QDoubleSpinBox()
         self.ambient_temperature.setDecimals(2)
@@ -269,8 +267,8 @@ class HeatTransfer(QWidget):
         surroundings_layout = QGridLayout(self.surroundings_panel)
         surroundings_layout.setHorizontalSpacing(12)
         surroundings_layout.setVerticalSpacing(8)
-        surroundings_layout.addWidget(heat_mode_label, 0, 0)
-        surroundings_layout.addWidget(self.heat_mode_button, 1, 0)
+        surroundings_layout.addWidget(environment_label, 0, 0)
+        surroundings_layout.addWidget(self.environment_button, 1, 0)
         surroundings_layout.setColumnMinimumWidth(1, 6)
         surroundings_layout.addWidget(ambient_label, 0, 2)
         surroundings_layout.addWidget(self.ambient_temperature, 0, 3)
@@ -300,11 +298,12 @@ class HeatTransfer(QWidget):
         self.about_button.clicked.connect(self.open_about)
         self.start_button.toggled.connect(self.start_stop_button_method)
         self.graphs_button.clicked.connect(self.open_graphs)
-        self.heat_mode_button.clicked.connect(self.cycle_heat_mode)
+        self.environment_button.toggled.connect(self.update_environment_fields)
         self.calculation_mode.currentIndexChanged.connect(self.update_calculation_mode)
 
         self.left_temperature_changed(self.left_slider.value())
         self.right_temperature_changed(self.right_slider.value())
+        self.update_environment_fields()
         self.update_calculation_mode()
 
     def left_temperature_changed(self, value):
@@ -376,18 +375,12 @@ class HeatTransfer(QWidget):
             left_temperature = self.body1.temperature_true
             right_temperature = self.body2.temperature_true
 
-        elif mode == "numerical" and self.heat_modes[self.heat_mode_index] == "None":
-            self.body1.temperature_step(TIME_STEP, conductivity, self.body2)
-            left_temperature = self.body1.temperature
-            right_temperature = self.body2.temperature
+        elif mode == "numerical":
+            if self.environment_button.isChecked():
+                self.body1.temperature_step(TIME_STEP, conductivity, self.body2, environment_temperature=self.ambient_temperature.value(), environment_conductivity=self.ambient_conductance.value())
+            else:
+                self.body1.temperature_step(TIME_STEP, conductivity, self.body2)
 
-        elif mode == "numerical" and self.heat_modes[self.heat_mode_index] == "Heat loss":
-            self.body1.temperature_step(TIME_STEP, conductivity, self.body2, environment_temperature=-1 * self.ambient_temperature.value(), environment_conductivity=self.ambient_conductance.value())
-            left_temperature = self.body1.temperature
-            right_temperature = self.body2.temperature
-
-        elif mode == "numerical" and self.heat_modes[self.heat_mode_index] == "Heat gain":
-            self.body1.temperature_step(TIME_STEP, conductivity, self.body2, environment_temperature=self.ambient_temperature.value(), environment_conductivity=self.ambient_conductance.value())
             left_temperature = self.body1.temperature
             right_temperature = self.body2.temperature
 
@@ -405,28 +398,22 @@ class HeatTransfer(QWidget):
         self.left_temperature.setText(f"{left_temperature:.2f} °C")
         self.right_temperature.setText(f"{right_temperature:.2f} °C")
 
-    def cycle_heat_mode(self):
-        self.heat_mode_index = (self.heat_mode_index + 1) % len(self.heat_modes)
-        self.heat_mode_button.setText(self.heat_modes[self.heat_mode_index])
-        self.update_environment_fields()
-
     def update_environment_fields(self):
-        if self.heat_modes[self.heat_mode_index] == "None":
-            self.set_inactive(self.ambient_temperature)
-            self.set_inactive(self.ambient_conductance)
-        else:
+        if self.environment_button.isChecked():
+            self.environment_button.setText("on")
             self.set_active(self.ambient_temperature)
             self.set_active(self.ambient_conductance)
+        else:
+            self.environment_button.setText("off")
+            self.set_inactive(self.ambient_temperature)
+            self.set_inactive(self.ambient_conductance)
 
     def update_calculation_mode(self):
         if self.calculation_mode.currentData() == "numerical":
             self.set_active(self.surroundings_panel)
         else:
-            self.heat_mode_index = 0
-            self.heat_mode_button.setText(self.heat_modes[0])
+            self.environment_button.setChecked(False)
             self.set_inactive(self.surroundings_panel)
-
-        self.update_environment_fields()
 
     def open_about(self):
         pass
