@@ -357,6 +357,19 @@ class HeatTransfer(QWidget):
             self.timer.stop()
             self.start_button.setText("Start")
 
+
+            with open("run.csv", "w") as file:
+                file.write("time,body1_temperature,body2_temperature,body1_true_temperature,body2_true_temperature\n")
+                L=max(len(self.body1.temperature_change), len(self.body1.temperature_change_true))
+                for i in range(L):
+                    time = i * TIME_STEP
+                    body1_temp = self.body1.temperature_change[i]if i < len(self.body1.temperature_change) else ""
+                    body2_temp = self.body2.temperature_change[i]if i < len(self.body2.temperature_change) else ""
+                    body1_true_temp = self.body1.temperature_change_true[i] if i < len(self.body1.temperature_change_true) else ""
+                    body2_true_temp = self.body2.temperature_change_true[i] if i < len(self.body2.temperature_change_true) else ""
+                    file.write(f"{time},{body1_temp},{body2_temp},{body1_true_temp},{body2_true_temp}\n")
+
+
             for field in (self.left_material, self.right_material, self.left_mass, self.right_mass):
                 self.set_active(field)
 
@@ -365,7 +378,6 @@ class HeatTransfer(QWidget):
 
             if self.right_material.currentText() == "Custom":
                 self.set_active(self.right_specific_heat)
-
     def timer_method(self):
         mode = self.calculation_mode.currentData()
         conductivity = self.conductivity.value()
