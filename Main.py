@@ -4,7 +4,7 @@ from pathlib import Path
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import QApplication, QComboBox, QDoubleSpinBox, QFormLayout, QFrame, QGridLayout, QGroupBox, QHBoxLayout, QLabel, QPushButton, QSlider, QVBoxLayout, QWidget
 from Body import Body
-
+from graph import Graph
 
 TIME_STEP = 0.01
 COLOR_STEP = 5
@@ -431,7 +431,8 @@ class HeatTransfer(QWidget):
         pass
 
     def open_graphs(self):
-        pass
+        self.graph_window = Graph(self)
+        self.graph_window.show()
 
 
 if __name__ == "__main__":
