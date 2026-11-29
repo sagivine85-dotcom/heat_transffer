@@ -1,0 +1,100 @@
+import sys
+from pathlib import Path
+
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QApplication, QComboBox, QFrame, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
+from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
+from matplotlib.figure import Figure
+
+
+class Graph(QWidget):
+    def __init__(self, parent=None):
+        super().__init__(parent, Qt.WindowType.Window)
+        self.setWindowTitle("Graph")
+        self.resize(800, 460)
+
+        self.figure = Figure(figsize=(6, 4), facecolor="#FFF8F3", layout="constrained")
+        self.canvas = FigureCanvasQTAgg(self.figure)
+        self.axes = self.figure.add_subplot(111)
+
+        self.axes.set_facecolor("#FFF8F3")
+        self.axes.set_xlabel("Time (s)", color="#48363F")
+        self.axes.set_ylabel("Temperature (°C)", color="#48363F")
+        self.axes.set_xlim(0, 1)
+        self.axes.set_ylim(0, 200)
+
+        self.axes.spines["top"].set_visible(False)
+        self.axes.spines["right"].set_visible(False)
+        self.axes.spines["left"].set_color("#AD9896")
+        self.axes.spines["bottom"].set_color("#AD9896")
+        self.axes.tick_params(colors="#68555F", length=3)
+
+        self.body1_line, = self.axes.plot([], [], color="#AE3848", linewidth=2, label="Body 1 · Numerical")
+        self.body1_true_line, = self.axes.plot([], [], color="#AE3848", linewidth=2, linestyle="--", label="Body 1 · Analytical")
+        self.body2_line, = self.axes.plot([], [], color="#40639A", linewidth=2, label="Body 2 · Numerical")
+        self.body2_true_line, = self.axes.plot([], [], color="#40639A", linewidth=2, linestyle="--", label="Body 2 · Analytical")
+
+        self.body_choice = QComboBox()
+        self.body_choice.addItems(["All bodies", "Body 1", "Body 2"])
+
+        self.draw_button = QPushButton("Draw")
+        self.draw_button.setObjectName("graphDrawButton")
+
+        self.animate_button = QPushButton("Animate Graph")
+        self.animate_button.setObjectName("graphAnimateButton")
+        self.animate_button.setCheckable(True)
+
+        self.clear_button = QPushButton("Clear")
+        self.export_button = QPushButton("Export to CSV")
+
+        controls_panel = QFrame()
+        controls_panel.setObjectName("graphControls")
+        controls_panel.setFixedWidth(190)
+
+        controls = QVBoxLayout(controls_panel)
+        controls.setContentsMargins(14, 16, 14, 16)
+        controls.setSpacing(8)
+        controls.addWidget(QLabel("Show"))
+        controls.addWidget(self.body_choice)
+        controls.addWidget(self.draw_button)
+        controls.addWidget(self.animate_button)
+        controls.addStretch()
+        controls.addWidget(self.clear_button)
+        controls.addWidget(self.export_button)
+
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(14, 14, 14, 14)
+        layout.setSpacing(12)
+        layout.addWidget(self.canvas, 1)
+        layout.addWidget(controls_panel)
+
+        self.body_choice.currentTextChanged.connect(self.draw_graph)
+        self.draw_button.clicked.connect(self.draw_graph)
+        self.animate_button.toggled.connect(self.animate_graph)
+        self.clear_button.clicked.connect(self.clear_graph)
+        self.export_button.clicked.connect(self.export_csv)
+
+    def draw_graph(self):
+        pass
+
+    def animate_graph(self, checked):
+        pass
+
+    def clear_graph(self):
+        pass
+
+    def export_csv(self):
+        pass
+
+
+if __name__ == "__main__":
+    app = QApplication(sys.argv)
+    app.setStyle("Fusion")
+
+    style_file = Path(__file__).with_name("style.qss")
+    app.setStyleSheet(style_file.read_text(encoding="utf-8"))
+
+    window = Graph()
+    window.show()
+
+    sys.exit(app.exec())

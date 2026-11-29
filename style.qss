@@ -253,3 +253,20 @@ QLabel#settingsNote {
     color: #68555F;
     font-size: 12px;
 }
+QFrame#graphControls {
+    background-color: #F4EBDD;
+    border: 1px solid #C7B4AA;
+    border-radius: 10px;
+}
+
+QPushButton#graphDrawButton,
+QPushButton#graphAnimateButton:checked {
+    background-color: #864354;
+    color: #FFF8F3;
+    border: 1px solid #713849;
+}
+
+QPushButton#graphDrawButton:hover,
+QPushButton#graphAnimateButton:checked:hover {
+    background-color: #783C4D;
+}
