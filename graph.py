@@ -13,7 +13,11 @@ class Graph(QWidget):
         with open("run.csv", "r") as file:
             text = file.read()
 
-        self.run = []
+        self.times = []
+        self.body1 = []
+        self.body2 = []
+        self.body1_true = []
+        self.body2_true = []
         lines = text.strip().splitlines()
 
         for line in lines[1:]:
@@ -25,7 +29,13 @@ class Graph(QWidget):
                         row.append(None)
                     else:
                         row.append(float(value))
-                self.run.append(row)
+                self.times.append(row[0])
+                self.body1.append(row[1])
+                self.body2.append(row[2])
+                self.body1_true.append(row[3])
+                self.body2_true.append(row[4])
+                
+                
 
         
         self.setWindowTitle("Graph")
@@ -94,7 +104,7 @@ class Graph(QWidget):
 
 
     def draw_graph(self):
-        pass
+        
 
     def animate_graph(self, checked):
         pass
