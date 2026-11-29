@@ -1,7 +1,7 @@
 import sys
 from pathlib import Path
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import QApplication, QComboBox, QDoubleSpinBox, QFormLayout, QFrame, QGridLayout, QGroupBox, QHBoxLayout, QLabel, QPushButton, QSlider, QVBoxLayout, QWidget
 from Body import Body
 
@@ -187,9 +187,20 @@ class HeatTransfer(QWidget):
 
         self.graphs_button = QPushButton("Graphs")
 
+        self.elapsed_time = 0.0
+
+        self.time_label = QLabel("0.00 s")
+        self.time_label.setObjectName("temperatureReading")
+        self.time_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+        self.timer = QTimer(self)
+        self.timer.timeout.connect(self.timer_method)
+
         buttons = QVBoxLayout()
         buttons.setSpacing(8)
         buttons.addStretch()
+        buttons.addWidget(QLabel("Elapsed time"))
+        buttons.addWidget(self.time_label)
         buttons.addWidget(self.start_button)
         buttons.addWidget(self.graphs_button)
         buttons.addStretch()
@@ -277,7 +288,7 @@ class HeatTransfer(QWidget):
         self.right_material.currentTextChanged.connect(self.right_material_changed)
 
         self.about_button.clicked.connect(self.open_about)
-        self.start_button.toggled.connect(self.start_stop)
+        self.start_button.toggled.connect(self.start_stop_button_method)
         self.graphs_button.clicked.connect(self.open_graphs)
         self.heat_mode_button.clicked.connect(self.cycle_heat_mode)
         self.calculation_mode.currentIndexChanged.connect(self.update_calculation_mode)
@@ -285,12 +296,6 @@ class HeatTransfer(QWidget):
         self.left_temperature_changed(self.left_slider.value())
         self.right_temperature_changed(self.right_slider.value())
         self.update_calculation_mode()
-
-    def set_inactive(self, widget):
-        widget.setEnabled(False)
-
-    def set_active(self, widget):
-        widget.setEnabled(True)
 
     def left_temperature_changed(self, value):
         self.update_temperature(value, self.left_temperature, self.left_body)
@@ -313,6 +318,12 @@ class HeatTransfer(QWidget):
     def right_material_changed(self, name):
         self.select_material(name, self.right_mass, self.right_specific_heat)
 
+    def set_active(self, widget):
+        widget.setEnabled(True)
+
+    def set_inactive(self, widget):
+        widget.setEnabled(False)
+
     def select_material(self, name, mass_field, specific_heat_field):
         if name == "Custom":
             self.set_active(specific_heat_field)
@@ -323,6 +334,64 @@ class HeatTransfer(QWidget):
         specific_heat_field.setValue(specific_heat)
         self.set_inactive(specific_heat_field)
 
+    def start_stop_button_method(self, checked):
+        if checked:
+            self.body1 = Body(
+                mass=self.left_mass.value(),
+                temperature=self.left_slider.value(),
+                specific_heat=self.left_specific_heat.value()
+            )
+
+            self.body2 = Body(
+                mass=self.right_mass.value(),
+                temperature=self.right_slider.value(),
+                specific_heat=self.right_specific_heat.value()
+            )
+
+            self.elapsed_time = 0.0
+            self.time_label.setText("0.00 s")
+            self.start_button.setText("Stop")
+            self.timer.start(int(TIME_STEP * 1000))
+        else:
+            self.timer.stop()
+            self.start_button.setText("Start")
+    def timer_method(self):
+        mode = self.calculation_mode.currentData()
+        conductivity = self.conductivity.value()
+
+        if mode == "analytical":
+            self.body1.true_temperature_step(TIME_STEP, conductivity, self.body2)
+            left_temperature = self.body1.temperature_true
+            right_temperature = self.body2.temperature_true
+        elif mode == "numerical" and self.heat_modes[self.heat_mode_index] == "None":
+                    self.body1.temperature_step(TIME_STEP, conductivity, self.body2)
+                    left_temperature = self.body1.temperature
+                    right_temperature = self.body2.temperature
+
+        elif mode == "numerical"and self.heat_modes[self.heat_mode_index] == "Heat loss":
+            self.body1.temperature_step(TIME_STEP, conductivity, self.body2, environment_temperature=-1*self.ambient_temperature.value(), environment_conductivity=self.ambient_conductance.value())
+            left_temperature = self.body1.temperature
+            right_temperature = self.body2.temperature
+
+        elif mode == "numerical"and self.heat_modes[self.heat_mode_index] == "Heat gain":
+            self.body1.temperature_step(TIME_STEP, conductivity, self.body2, environment_temperature=self.ambient_temperature.value(), environment_conductivity=self.ambient_conductance.value())
+            left_temperature = self.body1.temperature
+            right_temperature = self.body2.temperature
+
+        else:
+            self.body1.temperature_step(TIME_STEP, conductivity, self.body2)
+            self.body1.true_temperature_step(TIME_STEP, conductivity, self.body2)
+            left_temperature = self.body1.temperature
+            right_temperature = self.body2.temperature
+
+        self.elapsed_time += TIME_STEP
+        self.time_label.setText(f"{self.elapsed_time:.2f} s")
+
+        self.left_slider.setValue(round(left_temperature))
+        self.right_slider.setValue(round(right_temperature))
+        self.left_temperature.setText(f"{left_temperature:.2f} °C")
+        self.right_temperature.setText(f"{right_temperature:.2f} °C")
+       
     def cycle_heat_mode(self):
         self.heat_mode_index = (self.heat_mode_index + 1) % len(self.heat_modes)
         self.heat_mode_button.setText(self.heat_modes[self.heat_mode_index])
@@ -341,15 +410,12 @@ class HeatTransfer(QWidget):
             self.set_active(self.surroundings_panel)
         else:
             self.heat_mode_index = 0
-            self.heat_mode_button.setText(self.heat_modes[self.heat_mode_index])
+            self.heat_mode_button.setText(self.heat_modes[0])
             self.set_inactive(self.surroundings_panel)
 
         self.update_environment_fields()
 
     def open_about(self):
-        pass
-
-    def start_stop(self, checked):
         pass
 
     def open_graphs(self):
