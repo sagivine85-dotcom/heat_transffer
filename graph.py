@@ -111,13 +111,25 @@ class Graph(QWidget):
         selected = self.body_choice.currentText()
         show_body1 = selected in ("All bodies", "Body 1")
         show_body2 = selected in ("All bodies", "Body 2")
-        
+
         self.body1_line.set_visible(show_body1)
         self.body1_true_line.set_visible(show_body1)
         self.body2_line.set_visible(show_body2)
         self.body2_true_line.set_visible(show_body2)
+
+        lines = []
+        if show_body1 and self.body1[0] is not None:
+            lines.append(self.body1_line)
+        if show_body1 and self.body1_true[0] is not None:
+            lines.append(self.body1_true_line)
+        if show_body2 and self.body2[0] is not None:
+            lines.append(self.body2_line)
+        if show_body2 and self.body2_true[0] is not None:
+            lines.append(self.body2_true_line)
         
 
+
+        self.axes.legend(handles=lines, frameon=False)
         self.canvas.draw_idle()
     
     def animate_graph(self, checked):
