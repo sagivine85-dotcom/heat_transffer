@@ -242,3 +242,14 @@ QGroupBox#surroundingsPanel:disabled {
 QGroupBox#surroundingsPanel QLabel:disabled {
     color: #66585D;
 }
+QComboBox:disabled,
+QDoubleSpinBox:disabled {
+    background-color: #D8CBC5;
+    color: #68595D;
+    border: 1px solid #B7A6A5;
+}
+
+QLabel#settingsNote {
+    color: #68555F;
+    font-size: 12px;
+}
