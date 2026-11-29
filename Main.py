@@ -363,7 +363,7 @@ class HeatTransfer(QWidget):
                 file.write("time,body1_temperature,body2_temperature,body1_true_temperature,body2_true_temperature\n")
                 L=max(len(self.body1.temperature_change), len(self.body1.temperature_change_true))
                 for i in range(L):
-                    time = i * TIME_STEP
+                    time = (i + 1) * TIME_STEP
                     body1_temp = self.body1.temperature_change[i]if i < len(self.body1.temperature_change) else ""
                     body2_temp = self.body2.temperature_change[i]if i < len(self.body2.temperature_change) else ""
                     body1_true_temp = self.body1.temperature_change_true[i] if i < len(self.body1.temperature_change_true) else ""
