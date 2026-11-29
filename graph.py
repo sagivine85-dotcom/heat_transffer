@@ -53,6 +53,9 @@ class Graph(QWidget):
         self.body_choice = QComboBox()
         self.body_choice.addItems(["All bodies", "Body 1", "Body 2"])
 
+        self.clear_button = QPushButton("Clear")
+    
+
         self.draw_button = QPushButton("Draw")
         self.draw_button.setObjectName("graphDrawButton")
 
@@ -93,6 +96,7 @@ class Graph(QWidget):
         controls.addWidget(self.load_message)
         controls.addStretch()
         controls.addWidget(self.export_button)
+        controls.addWidget(self.clear_button)
 
         layout = QHBoxLayout(self)
         layout.setContentsMargins(14, 14, 14, 14)
@@ -100,6 +104,7 @@ class Graph(QWidget):
         layout.addWidget(self.canvas, 1)
         layout.addWidget(controls_panel)
 
+        self.clear_button.clicked.connect(self.clear_graph)
         self.draw_button.clicked.connect(self.draw_graph)
         self.load_button.clicked.connect(self.load_save)
         self.export_button.clicked.connect(self.export_csv)
@@ -134,6 +139,18 @@ class Graph(QWidget):
                 self.body2.append(row[2])
                 self.body1_true.append(row[3])
                 self.body2_true.append(row[4])
+    def clear_graph(self):
+        self.animation_timer.stop()
+        self.animation_index = 0
+
+        for line in self.axes.lines:
+            line.set_data([], [])
+
+        legend = self.axes.get_legend()
+        if legend is not None:
+            legend.remove()
+
+        self.canvas.draw_idle()
 
     def load_save(self):
         number = self.save_number.value()
