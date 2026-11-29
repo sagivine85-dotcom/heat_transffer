@@ -344,6 +344,7 @@ class HeatTransfer(QWidget):
 
     def start_stop_button_method(self, checked):
         if checked:
+            self.set_inactive(self.calculation_mode)
             self.body1 = Body(mass=self.left_mass.value(), temperature=self.left_slider.value(), specific_heat=self.left_specific_heat.value())
             self.body2 = Body(mass=self.right_mass.value(), temperature=self.right_slider.value(), specific_heat=self.right_specific_heat.value())
 
@@ -355,6 +356,7 @@ class HeatTransfer(QWidget):
             self.start_button.setText("Stop")
             self.timer.start(int(TIME_STEP * 1000))
         else:
+            self.set_active(self.calculation_mode)
             self.timer.stop()
             self.start_button.setText("Start")
 
