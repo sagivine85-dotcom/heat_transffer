@@ -221,3 +221,24 @@ QGroupBox#surroundingsPanel QCheckBox:focus {
 QGroupBox#surroundingsPanel QCheckBox:checked:focus {
     border: 2px dashed #FFEBCE;
 }
+QDoubleSpinBox:disabled,
+QPushButton#heatModeButton:disabled {
+    background-color: #D6C9C3;
+    color: #66585D;
+    border-color: #B3A19F;
+}
+
+QDoubleSpinBox::up-button:disabled,
+QDoubleSpinBox::down-button:disabled {
+    background-color: #CDBEBA;
+    border-color: #B3A19F;
+}
+
+QGroupBox#surroundingsPanel:disabled {
+    background-color: #D6C5CA;
+    border-color: #B8A2AB;
+}
+
+QGroupBox#surroundingsPanel QLabel:disabled {
+    color: #66585D;
+}

@@ -7,20 +7,20 @@ from Body import Body
 
 
 TIME_STEP = 0.01
-
+COLOR_STEP = 5
 
 TEMPERATURE_COLORS = [
-    "#101015", "#1E1218", "#2C141A", "#3A151D",  # 0, 5, 10, 15
-    "#49171F", "#571922", "#651B24", "#731D27",  # 20, 25, 30, 35
-    "#812227", "#8E2826", "#9B2E26", "#A83426",  # 40, 45, 50, 55
-    "#B63A26", "#C34025", "#D14625", "#DA5028",  # 60, 65, 70, 75
-    "#E05E2D", "#E76B31", "#ED7936", "#F3873B",  # 80, 85, 90, 95
-    "#FA943F", "#FFA147", "#FFAE58", "#FFBA6A",  # 100, 105, 110, 115
-    "#FFC67B", "#FFD38C", "#FFDF9E", "#FFE7AF",  # 120, 125, 130, 135
-    "#FFEBC0", "#FFF0D1", "#FFF4E2", "#FCF7F0",  # 140, 145, 150, 155
-    "#EDF0F3", "#DEE8F7", "#CEE1FB", "#BFDAFE",  # 160, 165, 170, 175
-    "#ABCCFF", "#95BBFF", "#7FAAFF", "#6A9AFF",  # 180, 185, 190, 195
-    "#548AFF",                                   # 200
+    "#101015", "#1E1218", "#2C141A", "#3A151D",
+    "#49171F", "#571922", "#651B24", "#731D27",
+    "#812227", "#8E2826", "#9B2E26", "#A83426",
+    "#B63A26", "#C34025", "#D14625", "#DA5028",
+    "#E05E2D", "#E76B31", "#ED7936", "#F3873B",
+    "#FA943F", "#FFA147", "#FFAE58", "#FFBA6A",
+    "#FFC67B", "#FFD38C", "#FFDF9E", "#FFE7AF",
+    "#FFEBC0", "#FFF0D1", "#FFF4E2", "#FCF7F0",
+    "#EDF0F3", "#DEE8F7", "#CEE1FB", "#BFDAFE",
+    "#ABCCFF", "#95BBFF", "#7FAAFF", "#6A9AFF",
+    "#548AFF",
 ]
 
 
@@ -93,7 +93,7 @@ class HeatTransfer(QWidget):
 
         bridge = QFrame()
         bridge.setObjectName("bridge")
-        bridge.setFixedSize(220, 14)
+        bridge.setFixedSize(190, 14)
 
         connection = QGridLayout()
         connection.setContentsMargins(0, 0, 0, 0)
@@ -224,7 +224,7 @@ class HeatTransfer(QWidget):
 
         self.ambient_temperature = QDoubleSpinBox()
         self.ambient_temperature.setDecimals(2)
-        self.ambient_temperature.setRange(0, 200)
+        self.ambient_temperature.setRange(-273.15, 10000)
         self.ambient_temperature.setSingleStep(1.0)
         self.ambient_temperature.setValue(25.00)
         self.ambient_temperature.setSuffix(" °C")
@@ -286,6 +286,12 @@ class HeatTransfer(QWidget):
         self.right_temperature_changed(self.right_slider.value())
         self.update_calculation_mode()
 
+    def set_inactive(self, widget):
+        widget.setEnabled(False)
+
+    def set_active(self, widget):
+        widget.setEnabled(True)
+
     def left_temperature_changed(self, value):
         self.update_temperature(value, self.left_temperature, self.left_body)
 
@@ -295,7 +301,7 @@ class HeatTransfer(QWidget):
     def update_temperature(self, value, label, body):
         label.setText(f"{value:.1f} °C")
 
-        color_index = int(value // 5)
+        color_index = int(value // COLOR_STEP)
         color_index = max(0, min(color_index, len(TEMPERATURE_COLORS) - 1))
         color = TEMPERATURE_COLORS[color_index]
 
@@ -309,13 +315,36 @@ class HeatTransfer(QWidget):
 
     def select_material(self, name, mass_field, specific_heat_field):
         if name == "Custom":
-            specific_heat_field.setEnabled(True)
+            self.set_active(specific_heat_field)
             return
 
         mass, specific_heat = self.materials[name]
         mass_field.setValue(mass)
         specific_heat_field.setValue(specific_heat)
-        specific_heat_field.setEnabled(False)
+        self.set_inactive(specific_heat_field)
+
+    def cycle_heat_mode(self):
+        self.heat_mode_index = (self.heat_mode_index + 1) % len(self.heat_modes)
+        self.heat_mode_button.setText(self.heat_modes[self.heat_mode_index])
+        self.update_environment_fields()
+
+    def update_environment_fields(self):
+        if self.heat_modes[self.heat_mode_index] == "None":
+            self.set_inactive(self.ambient_temperature)
+            self.set_inactive(self.ambient_conductance)
+        else:
+            self.set_active(self.ambient_temperature)
+            self.set_active(self.ambient_conductance)
+
+    def update_calculation_mode(self):
+        if self.calculation_mode.currentData() == "numerical":
+            self.set_active(self.surroundings_panel)
+        else:
+            self.heat_mode_index = 0
+            self.heat_mode_button.setText(self.heat_modes[self.heat_mode_index])
+            self.set_inactive(self.surroundings_panel)
+
+        self.update_environment_fields()
 
     def open_about(self):
         pass
@@ -325,18 +354,6 @@ class HeatTransfer(QWidget):
 
     def open_graphs(self):
         pass
-
-    def cycle_heat_mode(self):
-        self.heat_mode_index = (self.heat_mode_index + 1) % len(self.heat_modes)
-        self.heat_mode_button.setText(self.heat_modes[self.heat_mode_index])
-
-    def update_calculation_mode(self):
-        numerical = self.calculation_mode.currentData() == "numerical"
-        self.surroundings_panel.setEnabled(numerical)
-
-        if not numerical:
-            self.heat_mode_index = 0
-            self.heat_mode_button.setText(self.heat_modes[self.heat_mode_index])
 
 
 if __name__ == "__main__":
