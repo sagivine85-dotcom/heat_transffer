@@ -1,7 +1,7 @@
 import sys
 from pathlib import Path
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import QApplication, QComboBox, QFrame, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
 from matplotlib.figure import Figure
@@ -19,6 +19,10 @@ class Graph(QWidget):
         self.body1_true = []
         self.body2_true = []
         lines = text.strip().splitlines()
+
+        self.animation_timer = QTimer(self)
+        self.animation_timer.timeout.connect(self.animation_step)
+        self.animation_index = 0
 
         for line in lines[1:]:
             if line.strip():
@@ -96,17 +100,15 @@ class Graph(QWidget):
         layout.addWidget(self.canvas, 1)
         layout.addWidget(controls_panel)
 
-        self.body_choice.currentTextChanged.connect(self.draw_graph)
         self.draw_button.clicked.connect(self.draw_graph)
-        self.animate_button.toggled.connect(self.animate_graph)
         self.clear_button.clicked.connect(self.clear_graph)
         self.export_button.clicked.connect(self.export_csv)
 
     def draw_graph(self):
-        self.body1_line.set_data(self.times, self.body1)
-        self.body2_line.set_data(self.times, self.body2)
-        self.body1_true_line.set_data(self.times, self.body1_true)
-        self.body2_true_line.set_data(self.times, self.body2_true)
+        self.animation_timer.stop()
+        self.animation_index = 0
+
+
 
         selected = self.body_choice.currentText()
         show_body1 = selected in ("All bodies", "Body 1")
@@ -130,10 +132,34 @@ class Graph(QWidget):
 
 
         self.axes.legend(handles=lines, frameon=False)
+        self.axes.set_xlim(0, max(1, self.times[-1]))
+
+        if self.animate_button.isChecked():
+            self.animation_step()
+            if self.animation_index < len(self.times):
+                dt = self.times[1] - self.times[0]
+                self.animation_timer.start(max(1, round(dt * 1000)))
+        else:
+            self.body1_line.set_data(self.times, self.body1)
+            self.body2_line.set_data(self.times, self.body2)
+            self.body1_true_line.set_data(self.times, self.body1_true)
+            self.body2_true_line.set_data(self.times, self.body2_true)
+            self.canvas.draw_idle()
+
+    def animation_step(self):
+        self.animation_index += 1
+        end = self.animation_index
+        times = self.times[:end]
+
+        self.body1_line.set_data(times, self.body1[:end])
+        self.body1_true_line.set_data(times, self.body1_true[:end])
+        self.body2_line.set_data(times, self.body2[:end])
+        self.body2_true_line.set_data(times, self.body2_true[:end])
+
         self.canvas.draw_idle()
-    
-    def animate_graph(self, checked):
-        pass
+
+        if end >= len(self.times):
+            self.animation_timer.stop()
 
     def clear_graph(self):
         pass
